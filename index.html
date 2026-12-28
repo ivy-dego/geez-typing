@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geez Typing · ትግርኛ · አማርኛ</title>
+<style>
+:root { --bg:#f3f6fa; --card:#fff; --text:#172334; --muted:#536477; --line:#dce3eb; --accent:#176b55; --field:#fff }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f1720; --card:#18222e; --text:#e8eef5; --muted:#9fb0c1; --line:#2b394a; --accent:#1f8a6c; --field:#101820 }
+}
+* { box-sizing: border-box }
+body { margin:0; font:16px system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text) }
+main { max-width:760px; margin:auto; padding:16px; padding-bottom:40px }
+h1 { margin:8px 0 2px; font-size:26px }
+h2 { font-size:17px; margin:0 0 8px }
+.muted { color:var(--muted); font-size:14px }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:14px 0 }
+textarea { width:100%; min-height:200px; font-size:22px; line-height:1.5; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--field); color:var(--text); resize:vertical; font-family:"Noto Sans Ethiopic","Kefa",system-ui,sans-serif }
+button { font:inherit; background:var(--accent); color:#fff; border:0; border-radius:8px; padding:12px 14px; margin:4px 4px 0 0; cursor:pointer }
+button.secondary { background:#475569 }
+button.wa { background:#128c7e }
+label { display:inline-block; margin:6px 0 }
+code { background:rgba(127,127,127,.18); padding:1px 5px; border-radius:4px }
+table { border-collapse:collapse; width:100%; font-size:14px }
+td, th { padding:4px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top }
+
+/* the small on/off switch */
+#bar { position:sticky; top:0; z-index:5; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px; margin:14px 0 0; box-shadow:0 2px 8px rgba(0,0,0,.08) }
+.seg { display:flex; gap:6px }
+.seg button { flex:1; margin:0; background:transparent; color:var(--text); border:2px solid var(--line); padding:10px 6px }
+.seg button[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent) }
+#status { margin:6px 2px 0; font-size:14px; color:var(--muted) }
+#toast { min-height:22px; color:var(--accent); font-weight:600 }
+
+/* chart */
+.chart { overflow:auto; max-height:420px; border:1px solid var(--line); border-radius:8px }
+.chart table { min-width:480px }
+.chart th { position:sticky; top:0; background:var(--card) }
+.chart td.k { font-weight:700; width:96px; font-size:13px }
+.chart button { background:transparent; color:var(--text); border:1px solid var(--line); padding:6px 0; margin:0; width:100%; font-size:20px; font-family:"Noto Sans Ethiopic","Kefa",system-ui,sans-serif }
+
+@media print {
+  body { background:#fff; color:#000 }
+  header, #bar, #editor, #howto, #foot { display:none !important }
+  #chartSec { border:0; margin:0; padding:0 }
+  .chart { max-height:none; overflow:visible; border:0 }
+  .chart th { position:static }
+  .chart button { border:0; font-size:18px }
+  #printBtn { display:none }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Geez Typing · ግዕዝ</h1>
+    <p class="muted">Type with English letters. Choose Tigrinya or Amharic and your letters turn into Ethiopic script as you type. Free, no app.</p>
+  </header>
+
+  <div id="bar">
+    <div class="seg" role="group" aria-label="Typing mode">
+      <button type="button" data-mode="off" aria-pressed="true">Normal</button>
+      <button type="button" data-mode="ti" aria-pressed="false">ትግርኛ</button>
+      <button type="button" data-mode="am" aria-pressed="false">አማርኛ</button>
+    </div>
+    <div id="status" role="status">Normal typing. Tap ትግርኛ or አማርኛ to type in Ethiopic.</div>
+  </div>
+
+  <section id="editor">
+    <textarea id="txt" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
+      placeholder="Type here…"></textarea>
+    <label><input type="checkbox" id="punct" checked> Ethiopic punctuation (። ፣ ፤)</label>
+    <div>
+      <button id="copy">Copy</button>
+      <button id="wa" class="wa">Send on WhatsApp</button>
+      <button id="share" class="secondary">Share…</button>
+      <button id="convertAll" class="secondary">Convert all Latin text</button>
+      <button id="clear" class="secondary">Clear</button>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+
+  <section id="howto">
+    <h2>How to type</h2>
+    <table>
+      <tr><th>Type</th><th>Result</th></tr>
+      <tr><td><code>se su si sa sie so s</code></td><td>ሰ ሱ ሲ ሳ ሴ ሶ ስ (consonant + vowel; <code>sie</code> or capital <code>E</code> = 5th form; no vowel = 6th form)</td></tr>
+      <tr><td><code>a u i e ie o</code> alone</td><td>Tigrinya: ኣ ኡ ኢ እ ኤ ኦ · Amharic: አ ኡ ኢ እ ኤ ኦ (<code>aa</code> = ኣ)</td></tr>
+      <tr><td><code>sh ch ny zh kh ts</code></td><td>ሸ ቸ ኘ ዠ ኸ ጸ</td></tr>
+      <tr><td><code>qh</code> (Tigrinya)</td><td>ቐ ቑ ቒ ቓ ቔ ቕ ቖ</td></tr>
+      <tr><td><code>t' ch' p' ts'</code></td><td>ጠ ጨ ጰ ፀ (apostrophe = "strong" letter)</td></tr>
+      <tr><td><code>s2 h2</code></td><td>ሠ ኀ (the rarer s and h letters)</td></tr>
+      <tr><td><code>'a 'e 'u 'i 'o</code></td><td>ዓ ዐ ዑ ዒ ዖ (apostrophe + vowel; <code>'</code> alone = ዕ)</td></tr>
+      <tr><td><code>kwa gwa qwa mwa</code></td><td>ኳ ጓ ቋ ሟ (consonant + <code>wa</code>)</td></tr>
+      <tr><td><code>{text}</code></td><td>Stays as typed when you use "Convert all" (names, links)</td></tr>
+    </table>
+    <p class="muted">Examples: <code>selam</code> → ሰላም · <code>ityop'ya</code> → ኢትዮጵያ · <code>t'iena</code> → ጤና · <code>ewnet</code> → እውነት.<br>
+    Backspace removes the last letter you typed before the syllable is finished. To write English words, switch to <b>Normal</b>.</p>
+  </section>
+
+  <section id="chartSec">
+    <h2>Alphabet chart <span id="chartTitle"></span></h2>
+    <p class="muted">Tap a letter to add it to your text. The left column shows how to type it.</p>
+    <div class="chart"><table id="chart"></table></div>
+    <p class="muted" id="chartNote"></p>
+    <button id="printBtn" class="secondary" type="button">Save chart as PDF / Print</button>
+  </section>
+
+  <p class="muted" id="foot">This is phonetic typing, not translation. Please have a native speaker check important messages.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+/* First syllable (ä) of each consonant row in the Ethiopic Unicode block */
+const ROW = {
+  h:0x1200, l:0x1208, H:0x1210, m:0x1218, s2:0x1220, r:0x1228, s:0x1230, sh:0x1238,
+  q:0x1240, qh:0x1250, b:0x1260, v:0x1268, t:0x1270, ch:0x1278, h2:0x1280,
+  n:0x1290, ny:0x1298, k:0x12A8, kh:0x12B8, w:0x12C8, z:0x12D8, zh:0x12E0,
+  y:0x12E8, d:0x12F0, j:0x1300, g:0x1308,
+  T:0x1320, C:0x1328, P:0x1330, S:0x1338, ts:0x1340, f:0x1348, p:0x1350
+};
+/* rows whose "wa" form sits at base + 7 */
+const LABIAL = { l:1, m:1, H:1, r:1, s:1, sh:1, b:1, t:1, ch:1, n:1, ny:1, z:1, d:1, j:1, T:1, C:1, P:1, S:1, f:1, p:1 };
+const LAB_SPECIAL = { k:0x12B3, g:0x1313, q:0x124B, qh:0x125B, h:0x128B };
+
+/* spellings, longest first */
+const CONS = [
+  ["ts'", 'ts'], ["ch'", 'C'], ["qh", 'qh'], ["sh", 'sh'], ["ch", 'ch'], ["ny", 'ny'], ["zh", 'zh'], ["kh", 'kh'],
+  ["s2", 's2'], ["h2", 'h2'], ["ts", 'S'], ["t'", 'T'], ["p'", 'P'], ["s'", 'S'], ["c'", 'C'], ["h'", 'H'],
+  ["c", 'ch'], ["x", 'kh']
+];
+
+function matchCons(s, i, mode) {
+  for (const [pat, key] of CONS) {
+    if (key === 'qh' && mode !== 'ti') continue;          // ቐ is a Tigrinya letter
+    if (s.startsWith(pat, i)) return { key, len: pat.length };
+  }
+  const ch = s[i];
+  if (ch !== undefined && ch.length === 1 && has(ROW, ch)) return { key: ch, len: 1 };
+  return null;
+}
+function vowelOrder(s, i) {
+  if (s.startsWith('ie', i)) return { o: 4, len: 2 };
+  const c = s[i];
+  if (c === 'E') return { o: 4, len: 1 };
+  switch (c) {
+    case 'e': return { o: 0, len: 1 };
+    case 'u': return { o: 1, len: 1 };
+    case 'i': return { o: 2, len: 1 };
+    case 'a': return { o: 3, len: 1 };
+    case 'o': return { o: 6, len: 1 };
+  }
+  return { o: 5, len: 0 };   // no vowel = 6th form
+}
+
+function convertSegment(text, mode, ethPunct) {
+  // iPhone may capitalise the first letter of a sentence: treat that as normal lower case
+  let s = text.replace(/(^|[\s.!?\n])([A-Z])/g, (m, a, b) => a + b.toLowerCase());
+  // only these capitals keep a special meaning inside a word
+  s = s.replace(/[A-Z]/g, ch => 'TCPSHE'.includes(ch) ? ch : ch.toLowerCase());
+
+  let out = '', i = 0;
+  while (i < s.length) {
+    const c = matchCons(s, i, mode);
+    if (c) {
+      const j = i + c.len;
+      if (s.startsWith('wa', j) && (has(LAB_SPECIAL, c.key) || has(LABIAL, c.key))) {
+        const cp = has(LAB_SPECIAL, c.key) ? LAB_SPECIAL[c.key] : ROW[c.key] + 7;
+        out += String.fromCodePoint(cp);
+        i = j + 2;
+        continue;
+      }
+      const v = vowelOrder(s, j);
+      out += String.fromCodePoint(ROW[c.key] + v.o);
+      i = j + v.len;
+      continue;
+    }
+    if (s[i] === "'") {                                    // apostrophe + vowel = ዐ row
+      const v = vowelOrder(s, i + 1);
+      out += String.fromCodePoint(0x12D0 + v.o);
+      i += 1 + v.len;
+      continue;
+    }
+    if (s.startsWith('aa', i)) { out += 'ኣ'; i += 2; continue; }
+    if (s.startsWith('ie', i)) { out += 'ኤ'; i += 2; continue; }
+    const ch = s[i];
+    switch (ch) {
+      case 'a': out += (mode === 'ti' ? 'ኣ' : 'አ'); break;
+      case 'u': out += 'ኡ'; break;
+      case 'i': out += 'ኢ'; break;
+      case 'e': out += 'እ'; break;
+      case 'o': out += 'ኦ'; break;
+      case 'E': out += 'ኤ'; break;
+      default:  out += ch;
+    }
+    i++;
+  }
+  if (ethPunct) {
+    out = out.replace(/\.(?=\s|$)/g, '።').replace(/,(?=\s|$)/g, '፣').replace(/;(?=\s|$)/g, '፤');
+  }
+  return out;
+}
+function convert(text, mode, ethPunct) {
+  return text.split(/(\{[^}]*\})/).map(part =>
+    (part.length >= 2 && part.startsWith('{') && part.endsWith('}'))
+      ? part.slice(1, -1)
+      : convertSegment(part, mode, ethPunct)
+  ).join('');
+}
+
+/* ---------- storage (optional, may be blocked) ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ---------- state ---------- */
+const ta = $('txt');
+let mode = 'off';            // 'off' | 'ti' | 'am'
+let buf = '', bufStart = 0, shown = '';   // letters typed for the syllable in progress
+let snap = { value: '', start: 0, end: 0 };
+
+const STATUS = {
+  off: 'Normal typing. Tap ትግርኛ or አማርኛ to type in Ethiopic.',
+  ti:  'ትግርኛ is ON. Type with English letters, they turn into Tigrinya.',
+  am:  'አማርኛ is ON. Type with English letters, they turn into Amharic.'
+};
+function setMode(m) {
+  mode = m;
+  buf = ''; shown = '';
+  document.querySelectorAll('#bar [data-mode]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  $('status').textContent = STATUS[m];
+  store.set('geez.mode', m);
+  buildChart();
+}
+document.querySelectorAll('#bar [data-mode]').forEach(b => {
+  // keep the keyboard open when tapping the switch
+  b.addEventListener('pointerdown', e => e.preventDefault());
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.addEventListener('click', () => { setMode(b.dataset.mode); ta.focus(); });
+});
+
+/* ---------- live typing ---------- */
+const isBufChar = (c, b) => /[A-Za-z']/.test(c) || (c === '2' && /[sh]$/i.test(b));
+const convertWord = b => convertSegment(b, mode, false);
+function mapPunct(c, before) {
+  if (!$('punct').checked) return c;
+  if (c === '.' && !/\d$/.test(before)) return '።';
+  if (c === ',') return '፣';
+  if (c === ';') return '፤';
+  return c;
+}
+
+ta.addEventListener('beforeinput', () => {
+  snap = { value: ta.value, start: ta.selectionStart, end: ta.selectionEnd };
+});
+
+ta.addEventListener('input', ev => {
+  store.set('geez.text', ta.value);
+  if (mode === 'off') return;
+
+  const type = ev.inputType || '';
+  const prev = snap, now = ta.value;
+  const removed = prev.end - prev.start;
+  const active = buf !== '' && prev.start === prev.end && prev.start === bufStart + shown.length;
+  if (!active) { buf = ''; shown = ''; }
+  const tail = prev.value.slice(prev.end);
+  const prefix = prev.value.slice(0, active ? bufStart : prev.start);
+
+  const apply = (pre, b, tailText) => {
+    buf = b; bufStart = pre.length; shown = b ? convertWord(b) : '';
+    ta.value = pre + shown + tailText;
+    const pos = pre.length + shown.length;
+    ta.setSelectionRange(pos, pos);
+    store.set('geez.text', ta.value);
+  };
+
+  // Backspace while a syllable is in progress: remove one typed letter
+  if (type === 'deleteContentBackward' && active && removed === 0) {
+    apply(prefix, buf.slice(0, -1), tail);
+    return;
+  }
+  if (type.startsWith('delete')) { buf = ''; shown = ''; return; }
+
+  // insertions
+  const insLen = now.length - prev.value.length + removed;
+  if (!type.startsWith('insert') || insLen <= 0 ||
+      now.slice(0, prev.start) !== prev.value.slice(0, prev.start) ||
+      now.slice(prev.start + insLen) !== tail) {
+    buf = ''; shown = ''; return;           // something unusual (autocorrect, etc.): leave it
+  }
+  const inserted = now.slice(prev.start, prev.start + insLen);
+
+  if (type === 'insertFromPaste' || type === 'insertFromDrop') {
+    const pre = prev.value.slice(0, prev.start) + convert(inserted, mode, $('punct').checked);
+    buf = ''; shown = '';
+    ta.value = pre + tail;
+    ta.setSelectionRange(pre.length, pre.length);
+    store.set('geez.text', ta.value);
+    return;
+  }
+
+  let pre = prefix, b = active ? buf : '';
+  for (let c of inserted) {
+    if (c === '’' || c === '‘' || c === 'ʼ') c = "'";    // iPhone "smart" apostrophes
+    if (isBufChar(c, b)) b += c;
+    else { pre += convertWord(b) + mapPunct(c, pre); b = ''; }
+  }
+  apply(pre, b, tail);
+});
+
+/* ---------- buttons ---------- */
+let toastTimer = null;
+function toast(t) {
+  $('toast').textContent = t;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 2200);
+}
+$('copy').addEventListener('click', async () => {
+  const t = ta.value;
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { ta.focus(); ta.select(); ta.setSelectionRange(0, 999999); document.execCommand('copy'); }
+  toast('Copied ✓');
+});
+$('wa').addEventListener('click', () => {
+  const t = ta.value;
+  if (!t.trim()) return;
+  window.location.href = 'https://wa.me/?text=' + encodeURIComponent(t);
+});
+$('share').addEventListener('click', async () => {
+  const t = ta.value;
+  if (!t.trim()) return;
+  if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) {} }
+  else toast('Sharing is not supported here. Use Copy or WhatsApp.');
+});
+$('convertAll').addEventListener('click', () => {
+  if (mode === 'off') { toast('Choose ትግርኛ or አማርኛ first.'); return; }
+  ta.value = convert(ta.value, mode, $('punct').checked);
+  buf = ''; shown = '';
+  store.set('geez.text', ta.value);
+  toast('Converted ✓');
+});
+$('clear').addEventListener('click', () => {
+  ta.value = ''; buf = ''; shown = '';
+  store.set('geez.text', '');
+  ta.focus();
+});
+
+/* ---------- alphabet chart ---------- */
+/* [typed label, first code point, only for mode] */
+const CHART = [
+  ['h', 0x1200], ['l', 0x1208], ["H or h'", 0x1210], ['m', 0x1218], ['s2', 0x1220], ['r', 0x1228],
+  ['s', 0x1230], ['sh', 0x1238], ['q', 0x1240], ['qh', 0x1250, 'ti'], ['b', 0x1260], ['v', 0x1268],
+  ['t', 0x1270], ['ch', 0x1278], ['h2', 0x1280], ['n', 0x1290], ['ny', 0x1298],
+  ['a · u · i · aa · ie · e · o', 0x12A0], ['k', 0x12A8], ['kh', 0x12B8], ['w', 0x12C8],
+  ["' + vowel: 'e 'u 'i 'a 'ie ' 'o", 0x12D0], ['z', 0x12D8], ['zh', 0x12E0], ['y', 0x12E8],
+  ['d', 0x12F0], ['j', 0x1300], ['g', 0x1308], ["t'", 0x1320], ["ch'", 0x1328], ["p'", 0x1330],
+  ['ts', 0x1338], ["ts'", 0x1340], ['f', 0x1348], ['p', 0x1350]
+];
+function insertAtCaret(text) {
+  const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? ta.value.length;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  ta.setSelectionRange(s + text.length, s + text.length);
+  buf = ''; shown = '';
+  store.set('geez.text', ta.value);
+}
+function buildChart() {
+  const m = mode === 'am' ? 'am' : 'ti';           // Normal mode shows the Tigrinya chart
+  $('chartTitle').textContent = m === 'ti' ? '· ትግርኛ' : '· አማርኛ';
+  const table = $('chart');
+  table.innerHTML = '';
+  const head = document.createElement('tr');
+  head.innerHTML = '<th>Type</th>' + ['1 ä (e)', '2 u', '3 i', '4 a', '5 ie', '6 (none)', '7 o'].map(h => `<th>${h}</th>`).join('');
+  table.appendChild(head);
+  for (const [label, base, only] of CHART) {
+    if (only && only !== m) continue;
+    const tr = document.createElement('tr');
+    const k = document.createElement('td');
+    k.className = 'k'; k.textContent = label;
+    tr.appendChild(k);
+    for (let o = 0; o < 7; o++) {
+      const td = document.createElement('td');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String.fromCodePoint(base + o);
+      b.addEventListener('pointerdown', e => e.preventDefault());
+      b.addEventListener('click', () => insertAtCaret(b.textContent));
+      td.appendChild(b);
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+  $('chartNote').textContent = m === 'ti'
+    ? 'Tigrinya: a alone = ኣ. Extra letters: ቐ (qh). Labial forms: add wa, for example kwa ኳ, gwa ጓ, qwa ቋ, qhwa ቛ, hwa ኋ, mwa ሟ.'
+    : 'Amharic: a alone = አ (aa = ኣ). Labial forms: add wa, for example kwa ኳ, gwa ጓ, qwa ቋ, hwa ኋ, mwa ሟ.';
+}
+$('printBtn').addEventListener('click', () => window.print());
+
+/* ---------- start ---------- */
+ta.value = store.get('geez.text') || '';
+const savedMode = store.get('geez.mode');
+setMode(savedMode === 'ti' || savedMode === 'am' ? savedMode : 'off');
+</script>
+</body>
+</html>
